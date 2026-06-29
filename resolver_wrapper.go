@@ -208,6 +208,12 @@ func (ccr *ccResolverWrapper) addChannelzTraceEvent(s resolver.State) {
 	} else if len(ccr.curState.Addresses) == 0 && len(s.Addresses) > 0 {
 		updates = append(updates, "resolver returned new addresses")
 	}
+	if len(updates) == 0 {
+		// Nothing the trace event can describe changed (same service config and
+		// the address list did not transition between empty and non-empty); skip
+		// the expensive pretty.ToJSON marshal and the log/trace entirely.
+		return
+	}
 	channelz.Infof(logger, ccr.cc.channelz, "Resolver state updated: %s (%v)", pretty.ToJSON(s), strings.Join(updates, "; "))
 }
 
